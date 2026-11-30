@@ -41,4 +41,3 @@ test-results/
 *.tsbuildinfo
 
 .env.example
-config.bat
