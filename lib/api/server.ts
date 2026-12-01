@@ -8,8 +8,20 @@ export function checkOrigin(request: Request) {
     if (!secure && ['localhost', '127.0.0.1'].includes(origin.hostname)) allowed.push(origin.origin.replace(origin.hostname, origin.hostname === 'localhost' ? '127.0.0.1' : 'localhost'));
     if (!incoming || !allowed.includes(incoming) || request.headers.get('sec-fetch-site') === 'cross-site') throw new ApiError(403, 'Request origin is not permitted.');
 }
-export async function apiRequest(path: string, options: { body?: unknown; access?: string; refresh?: string; csrf?: string; method?: 'GET' | 'POST' | 'PATCH' | 'DELETE' } = {}) {
-    const headers: Record<string, string> = { Accept: 'application/json', Origin: serverConfig.origin.origin };
+export async function apiRequest(
+    path: string,
+    options: {
+        signal?: AbortSignal;
+        accept?: 'text/event-stream';
+        body?: unknown;
+        access?: string;
+        refresh?: string;
+        csrf?: string;
+        timeoutMs?: number;
+        method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+    } = {},
+) {
+    const headers: Record<string, string> = { Accept: options.accept ?? 'application/json', Origin: serverConfig.origin.origin };
     if (options.access) headers.Authorization = 'Bearer ' + options.access;
     if (options.refresh) headers.Cookie = serverConfig.refreshName + '=' + options.refresh;
     if (options.csrf) headers['X-CSRF-Token'] = options.csrf;
@@ -20,7 +32,7 @@ export async function apiRequest(path: string, options: { body?: unknown; access
             body: options.body === undefined ? undefined : JSON.stringify(options.body),
             headers,
             cache: 'no-store',
-            signal: AbortSignal.timeout(serverConfig.timeout),
+            signal: AbortSignal.any([AbortSignal.timeout(options.timeoutMs ?? serverConfig.timeout), ...(options.signal ? [options.signal] : [])]),
             redirect: 'error',
         });
     } catch {

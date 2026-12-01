@@ -1,5 +1,6 @@
 import { moduleRequest, listQuery } from '@/lib/api/modules-server';
 import { checkOrigin } from '@/lib/api/server';
+import { readJsonBody } from '@/lib/api/request-body';
 import { authFailure, json, AuthError } from '@/lib/auth/server';
 export async function GET(request: Request, context: { params: Promise<{ module: string; id?: string[] }> }) {
     return handle(request, context, 'GET');
@@ -22,13 +23,7 @@ async function handle(request: Request, context: { params: Promise<{ module: str
         if (['PATCH', 'DELETE'].includes(method) && !id?.length) throw new AuthError(400, 'Record identifier required.');
         let body: unknown;
         if (method === 'POST' || method === 'PATCH') {
-            const raw = await request.text();
-            if (raw.length > 16384) throw new AuthError(400, 'Form is too large.');
-            try {
-                body = JSON.parse(raw);
-            } catch {
-                throw new AuthError(400, 'Invalid JSON form data.');
-            }
+            body = await readJsonBody(request, 16384, { tooLarge: 'Form is too large.', invalid: 'Invalid JSON form data.' });
         }
         const response = await moduleRequest(module, method, id?.[0], body, listQuery(Object.fromEntries(new URL(request.url).searchParams)));
         return response.status === 204 ? new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } }) : json(await response.json());

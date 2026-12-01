@@ -1,0 +1,298 @@
+.workspace-switcher {
+    display: block;
+    margin: 6px 15px 20px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-subtle);
+    color: var(--ink);
+    min-width: 0;
+}
+.workspace-switcher small,
+.workspace-switcher label {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+}
+.workspace-switcher strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+}
+.workspace-switcher select {
+    width: 100%;
+    background: transparent;
+    font-size: 13px;
+    color: var(--ink);
+}
+.workspace-switcher-empty {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+}
+[data-navigation='compact'] .workspace-switcher {
+    display: none;
+}
+.workspace-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+.workspace-card {
+    display: block;
+    position: relative;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s;
+}
+.workspace-card:hover {
+    border-color: var(--accent);
+}
+.workspace-feature-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+    color: var(--accent);
+}
+.workspace-card > .workspace-role {
+    position: absolute;
+    inset-inline-end: 24px;
+    top: 24px;
+}
+.workspace-role {
+    display: inline-flex;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    background: var(--surface-subtle);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+.workspace-card h2,
+.workspace-onboarding h2,
+.workspace-danger h2 {
+    font-size: 19px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+.workspace-card p,
+.workspace-onboarding > p,
+.workspace-danger p {
+    color: var(--muted);
+    margin-top: 6px;
+}
+.workspace-card-link {
+    display: flex;
+    justify-content: space-between;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 25px;
+}
+.workspace-onboarding {
+    max-width: 760px;
+    border: 1px solid var(--border);
+}
+.workspace-onboarding form {
+    margin-top: 24px;
+}
+.workspace-onboarding > button {
+    margin-top: 20px;
+}
+.workspace-create-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.workspace-create-row .form-input {
+    flex: 1;
+    min-width: 0;
+}
+.workspace-create-row .btn {
+    flex-shrink: 0;
+}
+.workspace-back {
+    display: inline-block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 22px;
+}
+.workspace-back:hover {
+    color: var(--accent);
+}
+.workspace-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 600px;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.workspace-summary > div {
+    display: grid;
+    gap: 10px;
+    border: 1px solid var(--border);
+}
+.workspace-summary svg {
+    color: var(--accent);
+}
+.workspace-summary strong {
+    font-size: 24px;
+    font-weight: 800;
+}
+.workspace-summary > div > span:last-child {
+    color: var(--muted);
+    font-size: 12px;
+}
+.workspace-section {
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+}
+.workspace-section > form {
+    max-width: 820px;
+}
+.workspace-member-form {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.workspace-member-form > div:first-child {
+    flex: 1;
+    min-width: 0;
+}
+.workspace-member-form > button {
+    white-space: nowrap;
+}
+.workspace-members {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+}
+.workspace-members th {
+    padding: 12px;
+    color: var(--muted);
+    background: var(--surface-subtle);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: start;
+}
+.workspace-members td {
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+.workspace-members td strong {
+    display: block;
+    font-weight: 700;
+}
+.workspace-members td small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 3px;
+}
+.workspace-members select {
+    min-width: 110px;
+    max-width: 150px;
+    font-size: 12px;
+}
+.workspace-remove {
+    color: #e45465;
+    font-size: 12px;
+}
+.workspace-danger {
+    border-color: color-mix(in srgb, #e45465 30%, var(--border));
+}
+.workspace-danger > p {
+    font-size: 13px;
+}
+.workspace-danger details {
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+}
+.workspace-danger summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+}
+.workspace-danger details p {
+    font-size: 12px;
+    margin-bottom: 16px;
+}
+.signup-page {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 32px 20px;
+}
+.signup-card {
+    width: min(100%, 460px);
+    border: 1px solid var(--border);
+    padding: 36px;
+}
+.signup-card .eyebrow {
+    display: block;
+}
+.signup-card h1 {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin: 10px 0 14px;
+    letter-spacing: -0.025em;
+}
+.signup-card > p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+.signup-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+}
+.signup-form .form-label {
+    margin: 8px 0 0;
+}
+.signup-form .btn {
+    margin-top: 12px;
+}
+.signup-card > .btn {
+    margin-top: 20px;
+    width: 100%;
+}
+.signup-email {
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+}
+@media (max-width: 640px) {
+    .workspace-create-row,
+    .workspace-member-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .workspace-members {
+        min-width: 420px;
+    }
+    .workspace-summary strong {
+        font-size: 20px;
+    }
+    .signup-card {
+        padding: 24px;
+    }
+}

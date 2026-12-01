@@ -1,10 +1,23 @@
 # AI SaaS Dashboard
 
+See the shared [AI chatbot SaaS development plan](../ai-saas-api/docs/AI-CHATBOT-SAAS-DEVELOPMENT-PLAN.md) for the workspace, chatbot builder, knowledge ingestion, chat and website embedding roadmap.
+
+The [M0 development guide](../ai-saas-api/docs/M0-DEVELOPMENT.md) covers the generated chat protocol and standalone streaming tests (`npm run test:contracts`).
+
 Reusable loading UI, automatic API loading and custom loading hooks are documented in [Loading](docs/LOADING.md). Preview them in **UI foundations → Loading & progress**.
 
 The Next.js dashboard for the AI SaaS platform, with a unified Admin/User login and a shared dashboard. Dynamic chatbot integration is planned. Navigation, pages and actions use live NestJS permissions. There is no public registration screen.
 
 ## Run locally
+
+Dependency install scripts are disabled by the repository's `.npmrc`. `npm ci`
+installs the exact lockfile without running package install hooks; explicit app
+commands such as `npm run dev` still run. Review any required native-package
+install script before explicitly enabling it for that package.
+
+The December 2026 security cleanup updates `cross-spawn` to 7.1.2 for
+[GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+All JSON proxy routes share a streaming byte limit; oversized bodies return 413.
 
 Use Node 22.13+ (22.x) or a supported LTS version 24.11+. PostgreSQL 17 is used locally. In the backend terminal:
 

@@ -1,15 +1,9 @@
 import { checkOrigin, apiRequest, decodeData, readIdentity, writeSession, json, authFailure, AuthError, challengeCookie, secure } from '@/lib/auth/server';
+import { readJsonBody } from '@/lib/api/request-body';
 export async function POST(request: Request) {
     try {
         checkOrigin(request);
-        const raw = await request.text();
-        if (raw.length > 4096) throw new AuthError(400, 'Sign-in data is too large.');
-        let input: unknown;
-        try {
-            input = JSON.parse(raw);
-        } catch {
-            throw new AuthError(400, 'Enter valid sign-in details.');
-        }
+        const input = await readJsonBody(request, 4096, { tooLarge: 'Sign-in data is too large.', invalid: 'Enter valid sign-in details.' });
         if (!input || typeof input !== 'object') throw new AuthError(400, 'Enter valid sign-in details.');
         const data = input as Record<string, unknown>;
         if (

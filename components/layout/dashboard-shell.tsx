@@ -6,6 +6,7 @@ import { AccountMenu } from './account-menu';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { WorkspaceSwitcher } from '@/components/workspaces/workspace-switcher';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { appConfig, visibleNavigation } from '@/config/app';
 import { SessionProvider, useSession } from '@/components/providers/session-provider';
@@ -26,6 +27,9 @@ function Brand() {
     );
 }
 
+function activeNavigation(pathname: string, href: string) {
+    return pathname === href || (href === '/workspaces' && pathname.startsWith('/w/'));
+}
 function NavLinks({ close, horizontal = false }: { close?: () => void; horizontal?: boolean }) {
     const pathname = usePathname();
     const { permissions } = useSession();
@@ -41,12 +45,12 @@ function NavLinks({ close, horizontal = false }: { close?: () => void; horizonta
                             href={item.href}
                             onClick={close}
                             title={t(item.key, item.label)}
-                            className={'nav-link ' + (pathname === item.href ? 'active' : '')}
-                            aria-current={pathname === item.href ? 'page' : undefined}
+                            className={'nav-link ' + (activeNavigation(pathname, item.href) ? 'active' : '')}
+                            aria-current={activeNavigation(pathname, item.href) ? 'page' : undefined}
                         >
                             <Icon name={item.icon} className="size-5" />
                             <span className="nav-label">{t(item.key, item.label)}</span>
-                            {pathname === item.href && <i className="nav-active-dot" />}
+                            {activeNavigation(pathname, item.href) && <i className="nav-active-dot" />}
                         </Link>
                     ))}
                 </div>
@@ -66,6 +70,7 @@ function SidebarContent({ close }: { close?: () => void }) {
                     </button>
                 )}
             </div>
+            <WorkspaceSwitcher />
             <NavLinks close={close} />
             <div className="sidebar-bottom">
                 <div className="sidebar-edition">
@@ -140,7 +145,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         .flatMap((group) => group.items)
         .filter((item) => (item.href === '/' ? pathname === '/' : pathname === item.href || pathname.startsWith(item.href + '/')))
         .sort((left, right) => right.href.length - left.href.length)[0];
-    const title = currentItem ? t(currentItem.key, currentItem.label) : t(pathname === '/account' ? 'header.profile' : 'nav.overview');
+    const title = currentItem ? t(currentItem.key, currentItem.label) : pathname.startsWith('/w/') ? t('nav.workspaces', 'Workspaces') : t(pathname === '/account' ? 'header.profile' : 'nav.overview');
     return (
         <>
             <a href="#main-content" className="skip-link">
@@ -198,7 +203,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                             © {new Date().getFullYear()} {appConfig.brand}. Crafted for your workspace.
                         </span>
                         <span>
-                            Foundation edition <i />
+                            AI assistant platform <i />
                         </span>
                     </footer>
                 </div>

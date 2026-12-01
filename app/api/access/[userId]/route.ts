@@ -1,5 +1,6 @@
 import { accessRequest } from '@/lib/api/access-server';
 import { checkOrigin } from '@/lib/api/server';
+import { readJsonBody } from '@/lib/api/request-body';
 import { authFailure, json, AuthError } from '@/lib/auth/server';
 export async function GET(_request: Request, context: { params: Promise<{ userId: string }> }) {
     try {
@@ -11,14 +12,7 @@ export async function GET(_request: Request, context: { params: Promise<{ userId
 export async function POST(request: Request, context: { params: Promise<{ userId: string }> }) {
     try {
         checkOrigin(request);
-        const raw = await request.text();
-        if (raw.length > 2048) throw new AuthError(400, 'Invalid change.');
-        let body: unknown;
-        try {
-            body = JSON.parse(raw);
-        } catch {
-            throw new AuthError(400, 'Invalid change.');
-        }
+        const body = await readJsonBody(request, 2048, { tooLarge: 'Invalid change.', invalid: 'Invalid change.' });
         if (
             !body ||
             typeof body !== 'object' ||

@@ -1,4 +1,16 @@
 @import 'tailwindcss' source(none);
+@import './chatbots.css';
+@import './knowledge.css';
+@import './retrieval.css';
+@import './widget.css';
+@import './providers.css';
+@import './playground.css';
+@import './websites.css';
+@import './public-chat.css';
+@import './workspaces.css';
+@import './studio.css';
+@import './directories.css';
+@import './modal.css';
 @import './loader.css';
 @source '../app';
 @source '../components';
@@ -170,6 +182,25 @@
 .btn-secondary:hover {
     background: var(--surface-subtle);
     border-color: var(--muted);
+}
+.btn-danger {
+    color: #be123c;
+    border-color: color-mix(in srgb, #be123c 25%, var(--border));
+    background: color-mix(in srgb, #be123c 5%, var(--surface));
+}
+.btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, #be123c 12%, var(--surface));
+}
+:root[data-mode='dark'] .btn-danger {
+    color: #fda4af;
+    border-color: color-mix(in srgb, #fda4af 30%, var(--border));
+    background: color-mix(in srgb, #fda4af 7%, var(--surface));
+}
+.text-danger {
+    color: #be123c;
+}
+:root[data-mode='dark'] .text-danger {
+    color: #fda4af;
 }
 .icon-button {
     display: inline-flex;

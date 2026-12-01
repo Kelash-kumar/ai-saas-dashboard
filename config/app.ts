@@ -12,7 +12,10 @@ interface NavigationItem {
 const navigation: { key: string; items: NavigationItem[] }[] = [
     {
         key: 'nav.workspace',
-        items: [{ label: 'Overview', key: 'nav.overview', href: '/', icon: 'dashboard' }],
+        items: [
+            { label: 'Overview', key: 'nav.overview', href: '/', icon: 'dashboard' },
+            { label: 'Workspaces', key: 'nav.workspaces', href: '/workspaces', icon: 'company' },
+        ],
     },
     {
         key: 'nav.management',
@@ -27,6 +30,8 @@ const navigation: { key: string; items: NavigationItem[] }[] = [
         key: 'nav.configuration',
         items: [
             { label: 'Appearance', key: 'nav.appearance', href: '/settings/appearance', icon: 'palette' },
+            { label: 'AI models', key: 'nav.models', href: '/settings/models', icon: 'roles', required: ['ai_models.read'] },
+            { label: 'Usage controls', key: 'nav.usage', href: '/settings/usage', icon: 'dashboard', required: ['usage.manage'] },
             { label: 'UI foundations', key: 'nav.ui', href: '/ui-kit', icon: 'grid' },
         ],
     },

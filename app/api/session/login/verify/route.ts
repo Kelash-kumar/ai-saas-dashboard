@@ -1,16 +1,10 @@
 import { cookies } from 'next/headers';
+import { readJsonBody } from '@/lib/api/request-body';
 import { challengeCookie, secure, checkOrigin, apiRequest, decodeData, readIdentity, writeSession, json, authFailure, AuthError } from '@/lib/auth/server';
 export async function POST(request: Request) {
     try {
         checkOrigin(request);
-        const raw = await request.text();
-        if (raw.length > 128) throw new AuthError(400, 'Invalid code.');
-        let input: unknown;
-        try {
-            input = JSON.parse(raw);
-        } catch {
-            throw new AuthError(400, 'Invalid code.');
-        }
+        const input = await readJsonBody(request, 128, { tooLarge: 'Invalid code.', invalid: 'Invalid code.' });
         if (!input || typeof input !== 'object' || !('code' in input) || typeof input.code !== 'string' || !/^\d{6}$/.test(input.code)) throw new AuthError(400, 'Enter the six-digit code.');
         const pending = (await cookies()).get(challengeCookie)?.value ?? '';
         const match = /^([A-Za-z0-9_-]{43})\.(admin|user)$/.exec(pending);

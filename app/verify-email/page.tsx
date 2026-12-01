@@ -33,7 +33,7 @@ export default function VerifyEmail() {
                     {state === 'busy' ? 'Verifying…' : 'Verify email'}
                 </button>
             ) : (
-                <Link className="btn btn-primary" href="/login">
+                <Link className="btn btn-primary" href="/login?as=user">
                     Continue to sign in
                 </Link>
             )}

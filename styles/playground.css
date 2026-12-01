@@ -1,0 +1,292 @@
+.playground-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin: 24px 0;
+}
+.playground-heading h2 {
+    font-size: 24px;
+    font-weight: 750;
+    margin: 5px 0;
+}
+.playground-heading p {
+    color: var(--muted);
+    font-size: 13px;
+}
+.playground-heading > a {
+    color: var(--accent);
+    font-size: 13px;
+    white-space: nowrap;
+}
+.playground-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+.conversation-sidebar.panel {
+    padding: 18px;
+    min-width: 0;
+}
+.conversation-sidebar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.conversation-sidebar h3 {
+    font-size: 14px;
+    font-weight: 700;
+}
+.conversation-sidebar .btn {
+    padding: 8px 10px;
+    font-size: 11px;
+}
+.conversation-list {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+    max-height: 560px;
+    overflow-y: auto;
+}
+.conversation-list > p {
+    padding: 24px 6px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+.conversation-list > button {
+    text-align: start;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 12px 10px;
+    min-width: 0;
+}
+.conversation-list > button:hover,
+.conversation-list > button.is-selected {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.conversation-list strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 650;
+}
+.conversation-list button > span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 10px;
+}
+.conversation-list i {
+    font-style: normal;
+}
+.conversation-pagination {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    padding-top: 14px;
+    gap: 8px;
+}
+.conversation-pagination button {
+    color: var(--accent);
+}
+.playground-chat.panel {
+    padding: 0;
+    overflow: hidden;
+    min-width: 0;
+}
+.playground-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+}
+.playground-chat-header strong {
+    display: block;
+    font-size: 15px;
+}
+.playground-chat-header div > span {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.playground-messages {
+    min-height: 360px;
+    max-height: 600px;
+    overflow-y: auto;
+    padding: 24px;
+}
+.playground-empty {
+    padding: 70px 24px;
+    text-align: center;
+    color: var(--muted);
+}
+.chat-transcript {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+.chat-message {
+    max-width: 92%;
+    padding: 16px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    min-width: 0;
+}
+.chat-message.is-user {
+    align-self: flex-end;
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.chat-message-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 8px;
+}
+.chat-message-role {
+    font-size: 10px;
+    font-weight: 750;
+    color: var(--muted);
+}
+.chat-message-state {
+    font-size: 10px;
+    color: var(--muted);
+}
+.chat-message-state.is-warning {
+    color: var(--warning, #a16207);
+}
+.chat-message-copy {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.85;
+}
+.chat-message-note {
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-top: 12px;
+}
+.chat-message-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 14px;
+    padding-top: 12px;
+}
+.chat-message-sources > span {
+    width: 100%;
+    color: var(--muted);
+    font-size: 10px;
+}
+.chat-message-sources button {
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    text-align: start;
+}
+.playground-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 24px 20px;
+}
+.playground-suggestions button {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--accent);
+}
+.playground-chat > .knowledge-error {
+    margin: 12px 24px;
+}
+.playground-chat > .knowledge-error .btn {
+    display: block;
+    margin-top: 12px;
+}
+.playground-composer {
+    border-top: 1px solid var(--border);
+    padding: 18px 24px;
+}
+.playground-composer textarea {
+    resize: vertical;
+    min-height: 76px;
+    max-height: 180px;
+}
+.playground-composer > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 12px;
+}
+.playground-composer > div > span {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+.playground-composer .btn {
+    flex-shrink: 0;
+}
+@media (max-width: 1050px) {
+    .playground-layout {
+        grid-template-columns: 225px minmax(0, 1fr);
+        gap: 14px;
+    }
+}
+@media (max-width: 760px) {
+    .playground-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .playground-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .conversation-list {
+        max-height: 145px;
+    }
+    .playground-chat-header,
+    .playground-composer {
+        padding: 16px;
+    }
+    .playground-messages {
+        padding: 18px 14px;
+        max-height: 60vh;
+        min-height: 280px;
+    }
+    .chat-message {
+        max-width: 96%;
+        padding: 12px 14px;
+    }
+    .playground-composer > div {
+        align-items: flex-end;
+    }
+    .playground-suggestions {
+        padding-inline: 16px;
+    }
+    .playground-chat-header .knowledge-status {
+        max-width: 110px;
+        text-align: center;
+        white-space: normal;
+    }
+}

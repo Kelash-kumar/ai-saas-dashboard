@@ -104,9 +104,7 @@ export function LoginPage({ initialPortal = 'admin', initialMfa = false, locked 
                     </div>
                     <LoginForm key={portal} portal={portal} initialMfa={initialMfa && portal === initialPortal} />
                     <p className="login-account-note">
-                        Need access or help signing in?
-                        <br />
-                        <strong>Contact your administrator.</strong>
+                        New here? <Link href="/signup">Create your account</Link>
                     </p>
                 </div>
                 <div className="login-form-footer">

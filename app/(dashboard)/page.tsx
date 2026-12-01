@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { requireSession } from '@/lib/auth/server';
 import { visibleNavigation } from '@/config/app';
 import { hasPermissions } from '@/lib/auth/permissions';
@@ -7,6 +8,7 @@ import { listCrm } from '@/lib/api/crm-server';
 import { Icon } from '@/components/ui/icon';
 export default async function Dashboard() {
     const session = await requireSession();
+    if (!session.permissions.includes('admin.access')) redirect('/workspaces');
     const { t } = await getI18n();
     const counts = await Promise.all(
         (['admins', 'users', 'companies'] as const)

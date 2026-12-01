@@ -1,5 +1,6 @@
 import { crmRequest, crmQuery } from '@/lib/api/crm-server';
 import { checkOrigin } from '@/lib/api/server';
+import { readJsonBody } from '@/lib/api/request-body';
 import { json, authFailure, AuthError } from '@/lib/auth/server';
 type Context = { params: Promise<{ module: string; segments?: string[] }> };
 export const GET = (request: Request, context: Context) => handle(request, context, 'GET');
@@ -19,13 +20,7 @@ async function handle(request: Request, context: Context, method: 'GET' | 'POST'
             throw new AuthError(405, 'Unsupported operation.');
         let body: unknown;
         if (method !== 'GET') {
-            const raw = await request.text();
-            if (raw.length > 16384) throw new AuthError(400, 'Form is too large.');
-            try {
-                body = JSON.parse(raw);
-            } catch {
-                throw new AuthError(400, 'Invalid form data.');
-            }
+            body = await readJsonBody(request, 16384, { tooLarge: 'Form is too large.', invalid: 'Invalid form data.' });
         }
         const response = await crmRequest(module, method, segments[0], body, crmQuery(Object.fromEntries(new URL(request.url).searchParams)));
         if (segments[0] === 'export')

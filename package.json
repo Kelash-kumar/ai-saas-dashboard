@@ -7,6 +7,7 @@
         "node": ">=22.13 <23 || >=24.11"
     },
     "scripts": {
+        "test:contracts": "playwright test --config playwright.contracts.config.ts",
         "dev": "next dev --hostname 127.0.0.1 --port 3001",
         "build": "next build",
         "start": "next start --hostname 127.0.0.1 --port 3001",

@@ -2,6 +2,7 @@ import { ApiError } from './errors';
 import { globalLoading } from '@/lib/loading/loading-store';
 export { ApiError } from './errors';
 export interface RequestOptions {
+    timeoutMs?: number;
     signal?: AbortSignal;
     renew?: boolean;
     /** Set false for background work, or provide a custom loading message. */
@@ -30,7 +31,7 @@ async function execute<T>(path: string, options: ExecuteOptions = {}, retried = 
             headers: options.body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
             credentials: 'same-origin',
             cache: 'no-store',
-            signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(12000)]) : AbortSignal.timeout(12000),
+            signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(options.timeoutMs ?? 12000)]) : AbortSignal.timeout(options.timeoutMs ?? 12000),
         });
     } catch (error) {
         if (options.signal?.aborted) throw error;
@@ -69,6 +70,7 @@ export const http = {
     get: <T>(path: string, options: RequestOptions = {}) => request<T>(path, options),
     post: <T>(path: string, body: unknown, options: RequestOptions = {}) => request<T>(path, { ...options, method: 'POST', body }),
     patch: <T>(path: string, body: unknown, options: RequestOptions = {}) => request<T>(path, { ...options, method: 'PATCH', body }),
+    delete: <T>(path: string, options: RequestOptions = {}) => request<T>(path, { ...options, method: 'DELETE' }),
 };
 export const authApi = {
     login: (email: string, password: string, portal: 'admin' | 'user') =>
