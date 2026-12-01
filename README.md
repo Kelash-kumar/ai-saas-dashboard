@@ -15,6 +15,10 @@ installs the exact lockfile without running package install hooks; explicit app
 commands such as `npm run dev` still run. Review any required native-package
 install script before explicitly enabling it for that package.
 
+`npm run security:check` checks for the observed startup injection and runs its
+regression tests. Build, start and development startup also run the static check
+before loading app tooling. This guard is not a general malware scanner.
+
 The December 2026 security cleanup updates `cross-spawn` to 7.1.2 for
 [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
 All JSON proxy routes share a streaming byte limit; oversized bodies return 413.
