@@ -12,6 +12,7 @@
 @import './directories.css';
 @import './modal.css';
 @import './loader.css';
+@import './assistant-workspace.css';
 @source '../app';
 @source '../components';
 @custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));

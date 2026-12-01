@@ -13,6 +13,7 @@ import type { BotSettings, Chatbot, ChatModel } from '@/lib/chatbots/types';
 export function BotSettingsEditor({ workspace, bot, models }: { workspace: Workspace; bot: Chatbot; models: ChatModel[] }) {
     const router = useRouter();
     const notify = useNotifications();
+    const [editorSection, setEditorSection] = useState<'appearance' | 'answers' | 'advanced'>('appearance');
     const [name, setName] = useState(bot.name);
     const [modelKey, setModelKey] = useState(bot.modelKey);
     const [settings, setSettings] = useState<BotSettings>(bot.settings);
@@ -152,220 +153,277 @@ export function BotSettingsEditor({ workspace, bot, models }: { workspace: Works
                 </div>
             )}
             {!editable && <p className="bot-readonly">You have read-only access. An owner or editor can change these settings.</p>}
+            <div className="assistant-editor-header">
+                <div>
+                    <h2>Make it feel like you.</h2>
+                    <p>A familiar look, a helpful voice. Preview your changes as you go.</p>
+                </div>
+                <div className="assistant-segmented" role="group" aria-label="Customization sections">
+                    {(['appearance', 'answers', 'advanced'] as const).map((section) => (
+                        <button key={section} type="button" aria-pressed={editorSection === section} disabled={busy || uploading} onClick={() => setEditorSection(section)}>
+                            {section === 'appearance' ? 'Appearance' : section === 'answers' ? 'Answers' : 'Advanced'}
+                        </button>
+                    ))}
+                </div>
+            </div>
             <div className="bot-editor-layout">
                 <div>
                     <form id="bot-settings-form" onSubmit={(event) => void save(event)}>
                         <fieldset disabled={!editable || busy || uploading} className="bot-settings-fields">
-                            <section className="panel bot-section">
-                                <h2>Identity & conversation</h2>
-                                <p>Choose how your assistant introduces itself and responds.</p>
-                                <label className="form-label" htmlFor="bot-name">
-                                    Chatbot name
-                                </label>
-                                <input className="form-input" id="bot-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required />
-                                <label className="form-label" htmlFor="bot-greeting">
-                                    Welcome message
-                                </label>
-                                <textarea
-                                    className="form-input"
-                                    id="bot-greeting"
-                                    value={settings.greeting}
-                                    onChange={(event) => field('greeting', event.target.value)}
-                                    maxLength={300}
-                                    rows={2}
-                                    required
-                                />
-                                <p className="bot-field-hint">The first message visitors see when they open your chatbot.</p>
-                                <label className="form-label" htmlFor="bot-language">
-                                    Response language
-                                </label>
-                                <select className="form-input" id="bot-language" value={settings.language} onChange={(event) => field('language', event.target.value as BotSettings['language'])}>
-                                    <option value="auto">Automatic — match the visitor</option>
-                                    <option value="en">English</option>
-                                    <option value="ur">Urdu</option>
-                                </select>
-                                <label className="form-label" htmlFor="bot-fallback">
-                                    When an answer is unavailable
-                                </label>
-                                <textarea
-                                    className="form-input"
-                                    id="bot-fallback"
-                                    value={settings.fallback}
-                                    onChange={(event) => field('fallback', event.target.value)}
-                                    maxLength={500}
-                                    rows={2}
-                                    required
-                                />
-                            </section>
-                            <section className="panel bot-section">
-                                <h2>Instructions</h2>
-                                <p>Describe its role, tone and the boundaries it should follow.</p>
-                                <label className="sr-only" htmlFor="bot-instructions">
-                                    Chatbot instructions
-                                </label>
-                                <textarea
-                                    className="form-input bot-instructions"
-                                    id="bot-instructions"
-                                    value={settings.instructions}
-                                    onChange={(event) => field('instructions', event.target.value)}
-                                    maxLength={6000}
-                                    rows={7}
-                                    required
-                                />
-                                <div className="bot-field-hint bot-character-count">
-                                    <span>Keep instructions clear. Store reference material in Knowledge.</span>
-                                    <span>{settings.instructions.length}/6000</span>
-                                </div>
-                            </section>
-                            <section className="panel bot-section">
-                                <h2>Appearance</h2>
-                                <p>A familiar look for your brand.</p>
-                                <div className="bot-settings-row">
-                                    <div>
-                                        <label className="form-label" htmlFor="bot-theme">
-                                            Theme
+                            {editorSection === 'answers' && (
+                                <>
+                                    {' '}
+                                    <section className="panel bot-section">
+                                        <h2>Identity & conversation</h2>
+                                        <p>Choose how your assistant introduces itself and responds.</p>
+                                        <label className="form-label" htmlFor="bot-name">
+                                            Chatbot name
+                                        </label>
+                                        <input className="form-input" id="bot-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required />
+                                        <label className="form-label" htmlFor="bot-greeting">
+                                            Welcome message
+                                        </label>
+                                        <textarea
+                                            className="form-input"
+                                            id="bot-greeting"
+                                            value={settings.greeting}
+                                            onChange={(event) => field('greeting', event.target.value)}
+                                            maxLength={300}
+                                            rows={2}
+                                            required
+                                        />
+                                        <p className="bot-field-hint">The first message visitors see when they open your chatbot.</p>
+                                        <label className="form-label" htmlFor="bot-language">
+                                            Response language
                                         </label>
                                         <select
                                             className="form-input"
-                                            id="bot-theme"
-                                            value={settings.appearance.theme}
-                                            onChange={(event) => field('appearance', { ...settings.appearance, theme: event.target.value as BotSettings['appearance']['theme'] })}
+                                            id="bot-language"
+                                            value={settings.language}
+                                            onChange={(event) => field('language', event.target.value as BotSettings['language'])}
                                         >
-                                            <option value="system">Follow system</option>
-                                            <option value="light">Light</option>
-                                            <option value="dark">Dark</option>
+                                            <option value="auto">Automatic — match the visitor</option>
+                                            <option value="en">English</option>
+                                            <option value="ur">Urdu</option>
                                         </select>
-                                    </div>
-                                    <div>
-                                        <label className="form-label" htmlFor="bot-accent">
-                                            Accent color
+                                        <label className="form-label" htmlFor="bot-fallback">
+                                            When an answer is unavailable
                                         </label>
-                                        <div className="bot-color-input">
-                                            <input
-                                                type="color"
-                                                id="bot-accent"
-                                                value={settings.appearance.accent}
-                                                onChange={(event) => field('appearance', { ...settings.appearance, accent: event.target.value })}
-                                            />
-                                            <span>{settings.appearance.accent.toUpperCase()}</span>
+                                        <textarea
+                                            className="form-input"
+                                            id="bot-fallback"
+                                            value={settings.fallback}
+                                            onChange={(event) => field('fallback', event.target.value)}
+                                            maxLength={500}
+                                            rows={2}
+                                            required
+                                        />
+                                    </section>
+                                    <section className="panel bot-section">
+                                        <h2>Instructions</h2>
+                                        <p>Describe its role, tone and the boundaries it should follow.</p>
+                                        <label className="sr-only" htmlFor="bot-instructions">
+                                            Chatbot instructions
+                                        </label>
+                                        <textarea
+                                            className="form-input bot-instructions"
+                                            id="bot-instructions"
+                                            value={settings.instructions}
+                                            onChange={(event) => field('instructions', event.target.value)}
+                                            maxLength={6000}
+                                            rows={7}
+                                            required
+                                        />
+                                        <div className="bot-field-hint bot-character-count">
+                                            <span>Keep instructions clear. Store reference material in Knowledge.</span>
+                                            <span>{settings.instructions.length}/6000</span>
                                         </div>
-                                    </div>
-                                </div>
-                            </section>
-                            <StudioWidgetFields settings={settings} onChange={setSettings} workspaceId={workspace.id} botId={bot.id} disabled={!editable || busy} onUploadState={setUploading} />
-                            <section className="panel bot-section">
-                                <details className="bot-advanced">
-                                    <summary>Advanced settings</summary>
-                                    <p>Use the supported controls for your selected model.</p>
-                                    <label className="form-label" htmlFor="bot-model">
-                                        AI model
-                                    </label>
-                                    <select
-                                        className="form-input"
-                                        id="bot-model"
-                                        value={modelKey}
-                                        onChange={(event) => {
-                                            const selected = models.find((model) => model.key === event.target.value);
-                                            setModelKey(event.target.value);
-                                            if (selected)
-                                                setSettings((current) => ({
-                                                    ...current,
-                                                    maximumOutputTokens: Math.min(current.maximumOutputTokens, selected.maximumOutputTokens, 4096),
-                                                    behavior: {
-                                                        ...current.behavior,
-                                                        temperature: selected.supportsTemperature
-                                                            ? current.behavior.temperature === null
-                                                                ? null
-                                                                : Math.min(current.behavior.temperature, selected.maximumTemperature)
-                                                            : null,
-                                                    },
-                                                }));
-                                        }}
-                                    >
-                                        {!models.some((model) => model.key === modelKey) && <option value={modelKey}>Current model — unavailable for new chatbots</option>}
-                                        {models.map((model) => (
-                                            <option key={model.key} value={model.key}>
-                                                {model.label} · {model.provider} · {model.costTier}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <p className="bot-field-hint">
-                                        {models.find((model) => model.key === modelKey)?.configured
-                                            ? 'AI connection is configured. These settings will be used when your chatbot is published.'
-                                            : 'AI connection needs setup. You can continue customizing your draft.'}
-                                    </p>
-                                    <label className="form-label" htmlFor="studio-tone">
-                                        Response style
-                                    </label>
-                                    <select
-                                        className="form-input"
-                                        id="studio-tone"
-                                        value={settings.behavior.tone}
-                                        onChange={(event) => field('behavior', { ...settings.behavior, tone: event.target.value as BotSettings['behavior']['tone'] })}
-                                    >
-                                        <option value="friendly">Friendly</option>
-                                        <option value="professional">Professional</option>
-                                        <option value="concise">Concise</option>
-                                    </select>
-                                    <label className="studio-checkbox">
-                                        <input
-                                            type="checkbox"
-                                            checked={settings.behavior.showCitations}
-                                            onChange={(event) => field('behavior', { ...settings.behavior, showCitations: event.target.checked })}
-                                        />{' '}
-                                        Show source references with answers
-                                    </label>
-                                    {models.find((model) => model.key === modelKey)?.supportsTemperature && (
-                                        <>
-                                            <label className="form-label" htmlFor="studio-temperature">
-                                                Temperature (optional)
+                                    </section>
+                                </>
+                            )}
+                            {editorSection === 'appearance' && (
+                                <>
+                                    {' '}
+                                    <section className="panel bot-section">
+                                        <div className="assistant-appearance-heading">
+                                            <h2>Your brand, in a conversation.</h2>
+                                            <button
+                                                type="button"
+                                                className="btn btn-secondary"
+                                                onClick={() => {
+                                                    const root = document.documentElement;
+                                                    const accent = getComputedStyle(root).getPropertyValue('--accent').trim();
+                                                    field('appearance', {
+                                                        ...settings.appearance,
+                                                        theme: root.dataset.mode === 'dark' ? 'dark' : 'light',
+                                                        ...(/^#[0-9a-f]{6}$/i.test(accent) ? { accent } : {}),
+                                                    });
+                                                }}
+                                            >
+                                                Match workspace theme
+                                            </button>
+                                        </div>
+                                        <p>A familiar look for your brand.</p>
+                                        <div className="bot-settings-row">
+                                            <div>
+                                                <label className="form-label" htmlFor="bot-theme">
+                                                    Theme
+                                                </label>
+                                                <select
+                                                    className="form-input"
+                                                    id="bot-theme"
+                                                    value={settings.appearance.theme}
+                                                    onChange={(event) => field('appearance', { ...settings.appearance, theme: event.target.value as BotSettings['appearance']['theme'] })}
+                                                >
+                                                    <option value="system">Follow system</option>
+                                                    <option value="light">Light</option>
+                                                    <option value="dark">Dark</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label className="form-label" htmlFor="bot-accent">
+                                                    Accent color
+                                                </label>
+                                                <div className="bot-color-input">
+                                                    <input
+                                                        type="color"
+                                                        id="bot-accent"
+                                                        value={settings.appearance.accent}
+                                                        onChange={(event) => field('appearance', { ...settings.appearance, accent: event.target.value })}
+                                                    />
+                                                    <span>{settings.appearance.accent.toUpperCase()}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </section>
+                                    <StudioWidgetFields
+                                        settings={settings}
+                                        onChange={setSettings}
+                                        workspaceId={workspace.id}
+                                        botId={bot.id}
+                                        disabled={!editable || busy}
+                                        onUploadState={setUploading}
+                                    />
+                                </>
+                            )}
+                            {editorSection === 'advanced' && (
+                                <>
+                                    {' '}
+                                    <section className="panel bot-section">
+                                        <details className="bot-advanced" open>
+                                            <summary>Advanced settings</summary>
+                                            <p>Use the supported controls for your selected model.</p>
+                                            <label className="form-label" htmlFor="bot-model">
+                                                AI model
+                                            </label>
+                                            <select
+                                                className="form-input"
+                                                id="bot-model"
+                                                value={modelKey}
+                                                onChange={(event) => {
+                                                    const selected = models.find((model) => model.key === event.target.value);
+                                                    setModelKey(event.target.value);
+                                                    if (selected)
+                                                        setSettings((current) => ({
+                                                            ...current,
+                                                            maximumOutputTokens: Math.min(current.maximumOutputTokens, selected.maximumOutputTokens, 4096),
+                                                            behavior: {
+                                                                ...current.behavior,
+                                                                temperature: selected.supportsTemperature
+                                                                    ? current.behavior.temperature === null
+                                                                        ? null
+                                                                        : Math.min(current.behavior.temperature, selected.maximumTemperature)
+                                                                    : null,
+                                                            },
+                                                        }));
+                                                }}
+                                            >
+                                                {!models.some((model) => model.key === modelKey) && <option value={modelKey}>Current model — unavailable for new chatbots</option>}
+                                                {models.map((model) => (
+                                                    <option key={model.key} value={model.key}>
+                                                        {model.label} · {model.provider} · {model.costTier}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <p className="bot-field-hint">
+                                                {models.find((model) => model.key === modelKey)?.configured
+                                                    ? 'AI connection is configured. These settings will be used when your chatbot is published.'
+                                                    : 'AI connection needs setup. You can continue customizing your draft.'}
+                                            </p>
+                                            <label className="form-label" htmlFor="studio-tone">
+                                                Response style
+                                            </label>
+                                            <select
+                                                className="form-input"
+                                                id="studio-tone"
+                                                value={settings.behavior.tone}
+                                                onChange={(event) => field('behavior', { ...settings.behavior, tone: event.target.value as BotSettings['behavior']['tone'] })}
+                                            >
+                                                <option value="friendly">Friendly</option>
+                                                <option value="professional">Professional</option>
+                                                <option value="concise">Concise</option>
+                                            </select>
+                                            <label className="studio-checkbox">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={settings.behavior.showCitations}
+                                                    onChange={(event) => field('behavior', { ...settings.behavior, showCitations: event.target.checked })}
+                                                />{' '}
+                                                Show source references with answers
+                                            </label>
+                                            {models.find((model) => model.key === modelKey)?.supportsTemperature && (
+                                                <>
+                                                    <label className="form-label" htmlFor="studio-temperature">
+                                                        Temperature (optional)
+                                                    </label>
+                                                    <input
+                                                        id="studio-temperature"
+                                                        className="form-input"
+                                                        type="number"
+                                                        min={0}
+                                                        max={models.find((model) => model.key === modelKey)?.maximumTemperature ?? 2}
+                                                        step={0.1}
+                                                        value={settings.behavior.temperature ?? ''}
+                                                        placeholder="Provider default"
+                                                        onChange={(event) => field('behavior', { ...settings.behavior, temperature: event.target.value === '' ? null : Number(event.target.value) })}
+                                                    />
+                                                </>
+                                            )}
+                                            <label className="form-label" htmlFor="bot-output">
+                                                Maximum response tokens
                                             </label>
                                             <input
-                                                id="studio-temperature"
                                                 className="form-input"
+                                                id="bot-output"
                                                 type="number"
-                                                min={0}
-                                                max={models.find((model) => model.key === modelKey)?.maximumTemperature ?? 2}
-                                                step={0.1}
-                                                value={settings.behavior.temperature ?? ''}
-                                                placeholder="Provider default"
-                                                onChange={(event) => field('behavior', { ...settings.behavior, temperature: event.target.value === '' ? null : Number(event.target.value) })}
+                                                min={64}
+                                                max={Math.min(4096, models.find((model) => model.key === modelKey)?.maximumOutputTokens ?? 4096)}
+                                                step={1}
+                                                value={settings.maximumOutputTokens}
+                                                onChange={(event) => field('maximumOutputTokens', Number(event.target.value))}
+                                                required
                                             />
-                                        </>
-                                    )}
-                                    <label className="form-label" htmlFor="bot-output">
-                                        Maximum response tokens
-                                    </label>
-                                    <input
-                                        className="form-input"
-                                        id="bot-output"
-                                        type="number"
-                                        min={64}
-                                        max={Math.min(4096, models.find((model) => model.key === modelKey)?.maximumOutputTokens ?? 4096)}
-                                        step={1}
-                                        value={settings.maximumOutputTokens}
-                                        onChange={(event) => field('maximumOutputTokens', Number(event.target.value))}
-                                        required
-                                    />
-                                    <p className="bot-field-hint">A shorter limit keeps replies concise. Range: 64–4096.</p>
-                                    <label className="form-label" htmlFor="bot-availability">
-                                        Availability
-                                    </label>
-                                    <select className="form-input" id="bot-availability" value={status} onChange={(event) => setStatus(event.target.value as Chatbot['status'])}>
-                                        {status === 'live' && (
-                                            <option value="live" disabled>
-                                                Live
-                                            </option>
-                                        )}
-                                        <option value="draft">Draft — not published</option>
-                                        <option value="paused">Paused</option>
-                                    </select>
-                                    <p className="bot-field-hint">Saving settings does not publish this chatbot.</p>
-                                </details>
-                            </section>
+                                            <p className="bot-field-hint">A shorter limit keeps replies concise. Range: 64–4096.</p>
+                                            <label className="form-label" htmlFor="bot-availability">
+                                                Availability
+                                            </label>
+                                            <select className="form-input" id="bot-availability" value={status} onChange={(event) => setStatus(event.target.value as Chatbot['status'])}>
+                                                {status === 'live' && (
+                                                    <option value="live" disabled>
+                                                        Live
+                                                    </option>
+                                                )}
+                                                <option value="draft">Draft — not published</option>
+                                                <option value="paused">Paused</option>
+                                            </select>
+                                            <p className="bot-field-hint">Saving settings does not publish this chatbot.</p>
+                                        </details>
+                                    </section>
+                                </>
+                            )}
                         </fieldset>
                     </form>
-                    {workspace.role === 'owner' && (
+                    {workspace.role === 'owner' && editorSection === 'advanced' && (
                         <section className="panel bot-section bot-delete">
                             <details>
                                 <summary>Delete chatbot</summary>

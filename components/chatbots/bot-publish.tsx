@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { BotFrame } from './bot-frame';
+import { Icon } from '@/components/ui/icon';
 import { http, ApiError } from '@/lib/api/client';
 import type { Chatbot } from '@/lib/chatbots/types';
 import type { Workspace } from '@/lib/workspaces/types';
 import type { Publication } from '@/lib/chatbots/public-types';
 export function BotPublish({ workspace, bot, initial, appOrigin }: { workspace: Workspace; bot: Chatbot; initial: Publication; appOrigin: string }) {
     const router = useRouter();
+    const [channel, setChannel] = useState<'link' | 'website'>('link');
     const [publication, setPublication] = useState(initial),
         [origins, setOrigins] = useState(initial.origins.join('\n')),
         [confirmed, setConfirmed] = useState(false),
@@ -79,9 +81,16 @@ export function BotPublish({ workspace, bot, initial, appOrigin }: { workspace: 
     }
     return (
         <BotFrame workspace={workspace} bot={bot} active="publish">
+            <div className="assistant-section-heading">
+                <div>
+                    <span className="assistant-kicker">READY WHEN YOU ARE</span>
+                    <h2>A helpful conversation, everywhere.</h2>
+                    <p>Review your knowledge, then share your chatbot with the world.</p>
+                </div>
+            </div>
             <div className="publish-grid">
                 <section className="panel publish-panel">
-                    <span className="eyebrow">01 · REVIEW &amp; PUBLISH</span>
+                    <span className="eyebrow">REVIEW &amp; PUBLISH</span>
                     <div className="publish-title">
                         <div>
                             <h2>Share your assistant</h2>
@@ -117,7 +126,7 @@ export function BotPublish({ workspace, bot, initial, appOrigin }: { workspace: 
                         </ul>
                     ) : (
                         <p className="publish-help">
-                            No indexed knowledge yet. The assistant will use your configured fallback. <Link href={`/w/${workspace.id}/bots/${bot.id}/knowledge`}>Add knowledge first →</Link>
+                            No indexed knowledge yet. The assistant will use your configured fallback. <Link href={`/w/${workspace.id}/bots/${bot.id}/knowledge`}>Add knowledge first</Link>
                         </p>
                     )}
                     <label className="publish-confirm">
@@ -148,33 +157,59 @@ export function BotPublish({ workspace, bot, initial, appOrigin }: { workspace: 
                     {notice && <p role="status">{notice}</p>}
                 </section>
                 <section className="panel publish-panel">
-                    <span className="eyebrow">02 · INSTALL &amp; SHARE</span>
-                    <h2>Install &amp; share</h2>
-                    <p>Publish first, then open the link or add this script before your website’s closing body tag.</p>
-                    <label className="form-label" htmlFor="public-link">
-                        Hosted chat link
-                    </label>
-                    <input id="public-link" className="form-input" readOnly value={link} />
-                    <div className="publish-actions">
-                        <button className="btn btn-secondary" onClick={() => void copy(link)}>
-                            Copy link
+                    <span className="eyebrow">SHARE YOUR CHATBOT</span>
+                    <h2>Choose how to share.</h2>
+                    <p>Send a link, or make your assistant part of your website.</p>
+                    <div className="assistant-share-options" role="group" aria-label="Sharing method">
+                        <button type="button" aria-pressed={channel === 'link'} onClick={() => setChannel('link')}>
+                            <Icon name="chat" className="size-5" />
+                            <strong>Share a link</strong>
+                            <small>No website needed</small>
                         </button>
-                        {live && (
-                            <a className="btn btn-secondary" href={link} target="_blank" rel="noopener noreferrer">
-                                Open chat ↗
-                            </a>
-                        )}
+                        <button type="button" aria-pressed={channel === 'website'} onClick={() => setChannel('website')}>
+                            <Icon name="globe" className="size-5" />
+                            <strong>Website widget</strong>
+                            <small>A chat bubble on your site</small>
+                        </button>
                     </div>
-                    <label className="form-label" htmlFor="public-script">
-                        Website script
-                    </label>
-                    <textarea id="public-script" className="form-input publish-code" rows={5} readOnly value={snippet} />
-                    <button className="btn btn-secondary" onClick={() => void copy(snippet)}>
-                        Copy script
-                    </button>
-                    <p className="publish-help">
-                        Works with plain HTML and React websites. Appearance, greeting, launcher label and suggested questions come from Settings. Public conversations appear in Playground.
-                    </p>
+                    {!live && (
+                        <p className="assistant-share-notice">
+                            <Icon name="admin" className="size-4" />
+                            Publish your chatbot to make it available to visitors.
+                        </p>
+                    )}
+                    {channel === 'link' ? (
+                        <div className="assistant-share-detail">
+                            <label className="form-label" htmlFor="public-link">
+                                Your chatbot’s link
+                            </label>
+                            <input id="public-link" className="form-input" readOnly value={link} />
+                            <div className="publish-actions">
+                                <button type="button" className="btn btn-primary" onClick={() => void copy(link)}>
+                                    Copy link
+                                </button>
+                                {live && (
+                                    <a className="btn btn-secondary" href={link} target="_blank" rel="noopener noreferrer">
+                                        Open chat
+                                    </a>
+                                )}
+                            </div>
+                            <p className="publish-help">Share it in an email, a message, or anywhere your customers are.</p>
+                        </div>
+                    ) : (
+                        <div className="assistant-share-detail">
+                            <label className="form-label" htmlFor="public-script">
+                                Your website snippet
+                            </label>
+                            <textarea id="public-script" className="form-input publish-code" rows={5} readOnly value={snippet} />
+                            <button type="button" className="btn btn-primary" onClick={() => void copy(snippet)}>
+                                Copy website code
+                            </button>
+                            <p className="publish-help">
+                                Add this code before your website’s closing body tag, and allow your website address in the publishing settings. Customize the bubble in Customize.
+                            </p>
+                        </div>
+                    )}
                 </section>
             </div>
         </BotFrame>

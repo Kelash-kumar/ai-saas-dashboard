@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
-import { DirectoryHeader } from '@/components/ui/directory-header';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { Icon } from '@/components/ui/icon';
@@ -13,51 +12,50 @@ export function BotList({ workspace, page, query }: { workspace: Workspace; page
     const router = useRouter();
     const [pending, startTransition] = useTransition();
     useGlobalLoadingEffect(pending);
-    const base = '/w/' + workspace.id + '/bots';
+    const base = `/w/${workspace.id}/bots`;
     const editable = workspace.role !== 'viewer';
+    const filtered = Boolean(query.search || query.status);
     function navigate(changes: Record<string, string>) {
-        const params = new URLSearchParams(Object.entries(query).filter(([, v]) => v !== undefined) as [string, string][]);
+        const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined) as [string, string][]);
         for (const [key, value] of Object.entries(changes)) {
             if (value) params.set(key, value);
             else params.delete(key);
         }
         startTransition(() => router.push(base + (params.size ? '?' + params : '')));
     }
-    const filtered = Boolean(query.search || query.status);
     return (
-        <div className="resource-directory chatbot-directory">
-            <div className="bot-list-breadcrumb">
-                <Link href="/workspaces">Workspaces</Link>
-                <span>/</span>
-                <span>{workspace.name}</span>
-            </div>
-            <DirectoryHeader
-                eyebrow="YOUR AI ASSISTANTS"
-                title="Chatbots"
-                description="Build an assistant, add your knowledge, and share it with customers."
-                actions={
-                    <>
-                        <Link className="btn btn-secondary" href={'/w/' + workspace.id + '/settings'}>
-                            <Icon name="settings" className="size-4" />
-                            Workspace settings
-                        </Link>
-                        {editable && (
-                            <Link className="btn btn-primary" href={base + '/new'}>
-                                <Icon name="plus" className="size-4" />
-                                Create chatbot
-                            </Link>
-                        )}
-                    </>
-                }
-            />
-            <div className="directory-context">
-                <span className="workspace-role">{workspace.role} access</span>
-                <span>{workspace.name}</span>
-                <Link href={'/w/' + workspace.id + '/usage'}>Usage &amp; limits →</Link>
-            </div>
-            {(!!page.meta.total || filtered) && (
-                <div className="panel bot-list-toolbar directory-toolbar">
+        <div className="assistant-directory assistant-bot-directory">
+            <header className="assistant-directory-heading">
+                <div>
+                    <span className="assistant-kicker">{workspace.name}</span>
+                    <h1>
+                        Your chatbots<span className="assistant-count">{page.meta.total}</span>
+                    </h1>
+                    <p>A little knowledge. Your brand’s voice. A better conversation.</p>
+                </div>
+                {editable && (
+                    <Link className="btn btn-primary" href={base + '/new'}>
+                        <Icon name="plus" className="size-4" />
+                        Create chatbot
+                    </Link>
+                )}
+            </header>
+            {(page.meta.total > 0 || filtered) && (
+                <div className="assistant-list-toolbar">
+                    <div className="assistant-list-filters" role="group" aria-label="Filter chatbots">
+                        {[
+                            ['', 'All chatbots'],
+                            ['live', 'Live'],
+                            ['draft', 'Draft'],
+                            ['paused', 'Paused'],
+                        ].map(([value, label]) => (
+                            <button key={label} type="button" aria-pressed={(query.status ?? '') === value} disabled={pending} onClick={() => navigate({ status: value!, page: '1' })}>
+                                {label}
+                            </button>
+                        ))}
+                    </div>
                     <form
+                        className="assistant-search"
                         onSubmit={(event) => {
                             event.preventDefault();
                             navigate({ search: String(new FormData(event.currentTarget).get('search') ?? '').trim(), page: '1' });
@@ -69,85 +67,115 @@ export function BotList({ workspace, page, query }: { workspace: Workspace; page
                             className="form-input"
                             name="search"
                             aria-label="Search chatbots"
-                            placeholder="Find a chatbot…"
+                            placeholder="Search chatbots"
                             defaultValue={query.search ?? ''}
                             maxLength={100}
                         />
-                        <button className="btn btn-secondary" disabled={pending}>
-                            Search
+                        <button type="submit" aria-label="Search chatbots" disabled={pending}>
+                            <Icon name="search" className="size-4" />
                         </button>
                     </form>
-                    <select
-                        className="form-input"
-                        aria-label="Filter chatbot status"
-                        value={query.status ?? ''}
-                        disabled={pending}
-                        onChange={(event) => navigate({ status: event.target.value, page: '1' })}
-                    >
-                        <option value="">All statuses</option>
-                        <option value="draft">Draft</option>
-                        <option value="paused">Paused</option>
-                        <option value="live">Live</option>
-                    </select>
-                    {filtered && (
-                        <button className="bot-text-button" onClick={() => startTransition(() => router.push(base))}>
-                            Clear filters
-                        </button>
-                    )}
-                    <span className="directory-result-count" aria-live="polite">
-                        {page.meta.total} {filtered ? 'matching ' : ''}chatbot{page.meta.total === 1 ? '' : 's'}
+                </div>
+            )}
+            {filtered && (
+                <div className="assistant-filter-summary" role="status">
+                    <span>
+                        {page.meta.total} matching chatbot{page.meta.total === 1 ? '' : 's'}
                     </span>
+                    <button type="button" onClick={() => startTransition(() => router.push(base))}>
+                        Clear filters
+                    </button>
                 </div>
             )}
             {page.data.length ? (
-                <div className="bot-grid directory-grid">
+                <div className="assistant-bot-grid">
                     {page.data.map((bot) => (
-                        <Link className="panel bot-card" href={base + '/' + bot.id} key={bot.id}>
-                            <div className="bot-card-top">
-                                <span className="bot-mark" style={{ color: bot.settings.appearance.accent }}>
-                                    {bot.settings.identity.avatarId ? (
-                                        <Image unoptimized src={`/api/bot-avatars/${workspace.id}/${bot.id}?id=${bot.settings.identity.avatarId}`} width={44} height={44} alt="" />
-                                    ) : (
-                                        <Icon name="roles" className="size-6" />
-                                    )}
-                                </span>
-                                <span className={'bot-status bot-status-' + bot.status}>{bot.status}</span>
+                        <article className="panel assistant-bot-card" key={bot.id}>
+                            <Link className="assistant-bot-card-main" href={base + '/' + bot.id}>
+                                <div className="assistant-card-top">
+                                    <span className="bot-mark">
+                                        {bot.settings.identity.avatarId ? (
+                                            <Image unoptimized src={`/api/bot-avatars/${workspace.id}/${bot.id}?id=${bot.settings.identity.avatarId}`} width={44} height={44} alt="" />
+                                        ) : (
+                                            <Icon name="bot" className="size-6" />
+                                        )}
+                                    </span>
+                                    <span className={'bot-status bot-status-' + bot.status}>{bot.status}</span>
+                                </div>
+                                <h2>{bot.name}</h2>
+                                <p>{bot.settings.greeting}</p>
+                                <div className="assistant-card-availability">
+                                    <Icon name={bot.status === 'live' ? 'globe' : 'admin'} className="size-4" />
+                                    {bot.status === 'live' ? 'Available to your visitors' : bot.status === 'paused' ? 'Public chat is paused' : 'Only visible to your team'}
+                                </div>
+                                <span className="assistant-card-open">Open chatbot</span>
+                            </Link>
+                            <div className="assistant-bot-card-footer">
+                                <Link href={`${base}/${bot.id}/playground`}>
+                                    <Icon name="chat" className="size-4" />
+                                    Test chat
+                                </Link>
+                                <Link href={`${base}/${bot.id}/settings`}>
+                                    <Icon name="palette" className="size-4" />
+                                    {editable ? 'Customize' : 'Appearance'}
+                                </Link>
                             </div>
-                            <h2>{bot.name}</h2>
-                            <p>{bot.settings.greeting}</p>
-                            <div className="directory-card-meta">Updated {new Date(bot.updatedAt).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</div>
-                            <div className="bot-card-footer">
-                                <span>{bot.modelKey.replace(/^.*:/, '').replace(/-\d{4}-\d{2}-\d{2}$/, '')}</span>
-                                <strong>
-                                    Open chatbot <span>→</span>
-                                </strong>
-                            </div>
-                        </Link>
+                        </article>
                     ))}
-                </div>
-            ) : (
-                <section className="panel bot-empty">
-                    <span className="bot-mark">
-                        <Icon name="roles" className="size-7" />
-                    </span>
-                    <h2>{filtered ? 'No matching chatbots' : 'Create your first assistant'}</h2>
-                    <p>
-                        {filtered
-                            ? 'Try a different name or clear your filters.'
-                            : editable
-                              ? 'Add your knowledge, test a question, then share a link or install it on your website.'
-                              : 'Your team’s chatbots will appear here. Ask an owner or editor to create one.'}
-                    </p>
                     {editable && !filtered && (
-                        <Link href={base + '/new'} className="btn btn-primary">
-                            <Icon name="plus" className="size-4" />
-                            Create your first chatbot
+                        <Link className="assistant-add-card" href={base + '/new'}>
+                            <span>
+                                <Icon name="plus" className="size-6" />
+                            </span>
+                            <strong>Room for another idea?</strong>
+                            <p>Create a chatbot for a different job.</p>
+                            <b>Create chatbot</b>
                         </Link>
                     )}
-                    {filtered && (
+                </div>
+            ) : (
+                <section className="panel assistant-bot-empty">
+                    <span className="assistant-empty-art">
+                        <Icon name={filtered ? 'search' : 'bot'} className="size-9" />
+                    </span>
+                    <span className="assistant-kicker">{filtered ? 'LET’S TRY ANOTHER SEARCH' : 'YOUR NEXT TEAMMATE STARTS HERE'}</span>
+                    <h2>{filtered ? 'No chatbots found.' : 'Your first chatbot is a name away.'}</h2>
+                    <p>
+                        {filtered
+                            ? 'Try another name, or clear your filters.'
+                            : editable
+                              ? 'Create an assistant, teach it your business, and let it lend a hand.'
+                              : 'Your team’s chatbots will appear here. Ask an owner or editor to create one.'}
+                    </p>
+                    {filtered ? (
                         <button className="btn btn-secondary" onClick={() => startTransition(() => router.push(base))}>
                             Clear filters
                         </button>
+                    ) : (
+                        editable && (
+                            <Link href={base + '/new'} className="btn btn-primary">
+                                <Icon name="plus" className="size-4" />
+                                Create chatbot
+                            </Link>
+                        )
+                    )}
+                    {!filtered && (
+                        <div className="assistant-empty-steps">
+                            <span>
+                                <Icon name="bot" className="size-4" />
+                                Create
+                            </span>
+                            <i />
+                            <span>
+                                <Icon name="book" className="size-4" />
+                                Add knowledge
+                            </span>
+                            <i />
+                            <span>
+                                <Icon name="globe" className="size-4" />
+                                Share
+                            </span>
+                        </div>
                     )}
                 </section>
             )}

@@ -1,4 +1,6 @@
 'use client';
+import Link from 'next/link';
+import { Icon } from '@/components/ui/icon';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BotFrame } from './bot-frame';
@@ -178,45 +180,66 @@ export function BotKnowledge({ workspace, bot, initialSources }: { workspace: Wo
     }
     return (
         <BotFrame workspace={workspace} bot={bot} active="knowledge">
-            <section className="panel bot-section knowledge-intro">
+            <div className="assistant-section-heading">
                 <div>
-                    <span className="eyebrow">KNOWLEDGE</span>
-                    <h2>Your assistant’s source library</h2>
-                    <p>Add documents and websites in one place. Review sources here, test answers in Playground, then choose what to publish.</p>
+                    <span className="assistant-kicker">TEACH YOUR ASSISTANT</span>
+                    <h2>Good answers start here.</h2>
+                    <p>Add what your chatbot should know. We’ll take care of making it searchable.</p>
                 </div>
-                {workspace.role !== 'viewer' && (
-                    <div>
-                        <input
-                            ref={input}
-                            type="file"
-                            accept=".pdf,.txt"
-                            className="sr-only"
-                            id="knowledge-file"
-                            disabled={busy}
-                            onChange={(event) => {
-                                const file = event.target.files?.[0];
-                                if (file) void upload(file);
-                            }}
-                        />
-                        <button className="btn btn-primary" disabled={busy} onClick={() => input.current?.click()}>
-                            {busy ? 'Uploading…' : 'Upload a file'}
-                        </button>
-                        <div className="knowledge-add-actions">
-                            <button className="btn btn-secondary" disabled={busy} onClick={() => setAdding('text')}>
-                                Write text
-                            </button>
-                            <button className="btn btn-secondary" disabled={busy} onClick={() => setAdding('faq')}>
-                                Add FAQ
-                            </button>
-                            <button className="btn btn-secondary" disabled={busy} onClick={() => setWebsite(null)}>
-                                Add website
-                            </button>
-                        </div>
-                        <p className="knowledge-limit">PDF · 10 MB / Text · 2 MB</p>
-                    </div>
-                )}
-            </section>
-            <p className="knowledge-notice">Add documents, text, FAQs or a website. Ready sources are available in Search preview and Playground. Scanned PDFs need a readable text version.</p>
+                <Link className="btn btn-secondary" href={`/w/${workspace.id}/bots/${bot.id}/playground`}>
+                    <Icon name="chat" className="size-4" />
+                    Test chat
+                </Link>
+            </div>
+            {workspace.role !== 'viewer' && (
+                <div className="assistant-source-choices">
+                    <input
+                        ref={input}
+                        type="file"
+                        accept=".pdf,.txt"
+                        className="sr-only"
+                        id="knowledge-file"
+                        disabled={busy}
+                        onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file) void upload(file);
+                        }}
+                    />
+                    <button type="button" disabled={busy} onClick={() => setWebsite(null)}>
+                        <span>
+                            <Icon name="globe" className="size-5" />
+                        </span>
+                        <strong>Website</strong>
+                        <small>Learn from your pages</small>
+                        <Icon name="plus" className="size-4" />
+                    </button>
+                    <button type="button" disabled={busy} onClick={() => input.current?.click()}>
+                        <span>
+                            <Icon name="download" className="size-5" />
+                        </span>
+                        <strong>{busy ? 'Uploading…' : 'Upload a file'}</strong>
+                        <small>PDF or text documents</small>
+                        <Icon name="plus" className="size-4" />
+                    </button>
+                    <button type="button" disabled={busy} onClick={() => setAdding('text')}>
+                        <span>
+                            <Icon name="edit" className="size-5" />
+                        </span>
+                        <strong>Write text</strong>
+                        <small>A few useful details</small>
+                        <Icon name="plus" className="size-4" />
+                    </button>
+                    <button type="button" disabled={busy} onClick={() => setAdding('faq')}>
+                        <span>
+                            <Icon name="chat" className="size-5" />
+                        </span>
+                        <strong>Questions &amp; answers</strong>
+                        <small>The things people ask most</small>
+                        <Icon name="plus" className="size-4" />
+                    </button>
+                </div>
+            )}
+            <p className="knowledge-notice">PDF up to 10 MB · Text up to 2 MB. Ready sources are used in Test chat. You choose what goes public when you publish.</p>
             {website !== undefined && (
                 <WebsiteSourceDialog
                     path={path}

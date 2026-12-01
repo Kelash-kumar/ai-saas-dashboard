@@ -16,7 +16,8 @@ test('authenticated users leave the single login page for the shared dashboard',
 test('delegated role shows only permitted modules and read-only actions', async ({ page, context }) => {
     await useReader(context);
     await page.goto('/');
-    await expect(page.getByRole('main').getByText('read-only-staff', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(origin + '/workspaces');
+    await expect(page.getByRole('main').getByRole('heading', { name: 'Workspaces', level: 1, exact: true })).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav.getByRole('link', { name: 'Users', exact: true })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Roles', exact: true })).toHaveCount(0);
@@ -146,8 +147,8 @@ test('managed users use full page forms with profile and email preferences', asy
         await member.getByLabel('Email address', { exact: true }).fill(email);
         await member.getByLabel('Password', { exact: true }).fill('Managed-password-123!');
         await member.getByRole('button', { name: 'Sign in', exact: true }).click();
-        await expect(member).toHaveURL(origin + '/');
-        await expect(member.getByRole('heading', { name: 'Your workspace, in perspective.' })).toBeVisible();
+        await expect(member).toHaveURL(origin + '/workspaces');
+        await expect(member.getByRole('heading', { name: 'Workspaces', level: 1, exact: true })).toBeVisible();
         await expect(member.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Admins', exact: true })).toHaveCount(0);
     } finally {
         await memberContext.close();

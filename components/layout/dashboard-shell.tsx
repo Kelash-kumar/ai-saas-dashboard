@@ -13,7 +13,7 @@ import { SessionProvider, useSession } from '@/components/providers/session-prov
 import { useLocale, LocaleSwitcher } from '@/components/providers/locale-provider';
 import { useTheme } from '@/components/theme/theme-provider';
 import { ThemeDrawer } from '@/components/theme/theme-drawer';
-import { Icon } from '@/components/ui/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
 
 function Brand() {
     return (
@@ -34,6 +34,55 @@ function NavLinks({ close, horizontal = false }: { close?: () => void; horizonta
     const pathname = usePathname();
     const { permissions } = useSession();
     const { t } = useLocale();
+    const workspaceId = /^\/w\/([^/]+)/.exec(pathname)?.[1];
+    if (workspaceId && !horizontal) {
+        const base = `/w/${workspaceId}`;
+        const links: { href: string; label: string; icon: IconName }[] = [
+            { href: base + '/bots', label: 'Chatbots', icon: 'bot' },
+            { href: base + '/usage', label: 'Usage', icon: 'dashboard' },
+            { href: base + '/settings', label: 'Team & settings', icon: 'users' },
+            { href: '/workspaces', label: 'All workspaces', icon: 'grid' },
+        ];
+        return (
+            <nav aria-label="Main navigation" className="nav-groups assistant-focus-nav">
+                <div className="nav-group">
+                    <h2 className="nav-group-title">YOUR WORKSPACE</h2>
+                    {links.map((item) => (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={close}
+                            className={'nav-link ' + (pathname.startsWith(item.href) ? 'active' : '')}
+                            aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
+                        >
+                            <Icon name={item.icon} className="size-5" />
+                            <span className="nav-label">{item.label}</span>
+                        </Link>
+                    ))}
+                </div>
+                <details className="assistant-admin-tools">
+                    <summary>
+                        <Icon name="settings" className="size-4" />
+                        <span>More tools</span>
+                        <Icon name="caret" className="size-4" />
+                    </summary>
+                    {visibleNavigation(permissions)
+                        .filter((group) => group.key !== 'nav.workspace')
+                        .map((group) => (
+                            <div className="nav-group" key={group.key}>
+                                <h2 className="nav-group-title">{t(group.key)}</h2>
+                                {group.items.map((item) => (
+                                    <Link key={item.href} href={item.href} onClick={close} className="nav-link">
+                                        <Icon name={item.icon} className="size-5" />
+                                        <span className="nav-label">{t(item.key, item.label)}</span>
+                                    </Link>
+                                ))}
+                            </div>
+                        ))}
+                </details>
+            </nav>
+        );
+    }
     return (
         <nav aria-label={horizontal ? 'Horizontal navigation' : 'Main navigation'} className={horizontal ? 'horizontal-links' : 'nav-groups'}>
             {visibleNavigation(permissions).map((group) => (
@@ -208,9 +257,11 @@ function Shell({ children }: { children: React.ReactNode }) {
                     </footer>
                 </div>
             </div>
-            <button type="button" className="floating-customizer" aria-label="Open theme preferences" onClick={() => setDrawerOpen(true)}>
-                <Icon name="settings" className="size-5" />
-            </button>
+            {!pathname.startsWith('/w/') && (
+                <button type="button" className="floating-customizer" aria-label="Open theme preferences" onClick={() => setDrawerOpen(true)}>
+                    <Icon name="settings" className="size-5" />
+                </button>
+            )}
             <ThemeDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
             <CommandMenu key={String(searchOpen)} open={searchOpen} onClose={() => setSearchOpen(false)} />
             <Dialog open={mobileOpen} onClose={() => setMobileOpen(false)} className="fixed inset-0 z-60 mobile-navigation-dialog">

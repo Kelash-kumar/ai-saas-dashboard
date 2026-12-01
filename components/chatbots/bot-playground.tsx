@@ -292,8 +292,8 @@ export function BotPlayground({ workspace, bot, initial }: { workspace: Workspac
             <div className="playground-heading">
                 <div>
                     <span className="eyebrow">TEST YOUR ASSISTANT</span>
-                    <h2>Playground</h2>
-                    <p>Try real questions against your knowledge. AI requests use workspace credits.</p>
+                    <h2>A quick chat. A better assistant.</h2>
+                    <p>Try the questions your visitors would ask. This is a private test using your workspace credits.</p>
                 </div>
                 <Link href={'/w/' + workspace.id + '/usage'}>View usage &amp; limits →</Link>
             </div>
@@ -363,7 +363,7 @@ export function BotPlayground({ workspace, bot, initial }: { workspace: Workspac
                     <header className="playground-chat-header">
                         <div>
                             <strong>{bot.settings.identity.displayName || bot.name}</strong>
-                            <span>{detail?.conversation.channel === 'public' ? 'Public conversation' : 'Authenticated playground'}</span>
+                            <span>{detail?.conversation.channel === 'public' ? 'Public conversation' : 'Private test chat'}</span>
                         </div>
                         <span className="knowledge-status">{busy ? 'Responding' : running ? 'Request running' : 'Private workspace'}</span>
                     </header>

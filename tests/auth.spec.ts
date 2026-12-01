@@ -39,8 +39,8 @@ test('admin login is real, cookies are HttpOnly, and logout revokes the server s
 });
 test('ordinary users use the same dashboard without administrative capabilities', async ({ page, context }) => {
     await signIn(page, 'user', process.env.TEST_USER_EMAIL!);
-    await expect(page).toHaveURL('http://127.0.0.1:3101/');
-    await expect(page.getByRole('heading', { name: 'Your workspace, in perspective.' })).toBeVisible();
+    await expect(page).toHaveURL('http://127.0.0.1:3101/workspaces');
+    await expect(page.getByRole('heading', { name: 'Workspaces', level: 1, exact: true })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Users', exact: true })).toHaveCount(0);
     await context.addCookies([{ name: 'foundation_portal', value: 'admin', url: 'http://127.0.0.1:3101', httpOnly: true, sameSite: 'Strict' }]);
     await page.goto('/users');
@@ -93,8 +93,8 @@ test('email second-factor uses an HttpOnly challenge and completes before dashbo
     expect((await context.cookies()).find((cookie) => cookie.name === 'foundation_access')).toBeUndefined();
     await page.getByLabel('Verification code', { exact: true }).fill(process.env.TEST_MFA_CODE!);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(page).toHaveURL('http://127.0.0.1:3101/');
-    await expect(page.getByRole('heading', { name: 'Your workspace, in perspective.' })).toBeVisible();
+    await expect(page).toHaveURL('http://127.0.0.1:3101/workspaces');
+    await expect(page.getByRole('heading', { name: 'Workspaces', level: 1, exact: true })).toBeVisible();
     expect((await context.cookies()).find((cookie) => cookie.name === 'foundation_access')?.httpOnly).toBe(true);
     expect((await context.cookies()).find((cookie) => cookie.name === 'foundation_challenge')).toBeUndefined();
 });

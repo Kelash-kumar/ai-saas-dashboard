@@ -28,8 +28,14 @@ import IconLock from '@/components/icon/icon-lock';
 import IconUsersGroup from '@/components/icon/icon-users-group';
 import IconLogout from '@/components/icon/icon-logout';
 import IconRefresh from '@/components/icon/icon-refresh';
+import { IconBot, IconBook, IconChat, IconGlobe, IconSparkles } from '@/components/icon/studio-icons';
 
 const icons = {
+    bot: IconBot,
+    book: IconBook,
+    chat: IconChat,
+    globe: IconGlobe,
+    sparkles: IconSparkles,
     logout: IconLogout,
     refresh: IconRefresh,
     home: IconHome,
