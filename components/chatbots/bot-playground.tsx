@@ -295,7 +295,7 @@ export function BotPlayground({ workspace, bot, initial }: { workspace: Workspac
                     <h2>A quick chat. A better assistant.</h2>
                     <p>Try the questions your visitors would ask. This is a private test using your workspace credits.</p>
                 </div>
-                <Link href={'/w/' + workspace.id + '/usage'}>View usage &amp; limits →</Link>
+                <Link href={'/w/' + workspace.id + '/usage'}>View usage &amp; limits</Link>
             </div>
             <div className="playground-layout">
                 <aside className="panel conversation-sidebar">
@@ -381,9 +381,17 @@ export function BotPlayground({ workspace, bot, initial }: { workspace: Workspac
                             <ChatTranscript messages={detail?.messages ?? []} greeting={bot.settings.greeting} onCitation={(source) => void showCitation(source)} />
                         </div>
                     )}
-                    {!detail?.messages.length && bot.settings.widget.suggestedQuestions.length > 0 && (
+                    {!detail?.messages.length && (
                         <div className="playground-suggestions">
-                            {bot.settings.widget.suggestedQuestions.map((s) => (
+                            <p>Try a visitor’s question</p>
+                            {(bot.settings.widget.suggestedQuestions.length
+                                ? bot.settings.widget.suggestedQuestions
+                                : [
+                                      { label: 'Start with the basics', message: 'What can you help me with?' },
+                                      { label: 'Check your knowledge', message: 'What information do you have about this business?' },
+                                      { label: 'Test an unknown answer', message: 'What should I do if you don’t have the answer?' },
+                                  ]
+                            ).map((s) => (
                                 <button
                                     key={s.message}
                                     disabled={!editable || busy}

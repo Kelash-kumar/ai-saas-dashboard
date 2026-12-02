@@ -48,6 +48,14 @@ export function KnowledgeTextEditor({
     }
     return (
         <form className="knowledge-editor" onSubmit={(event) => void save(event)}>
+            <div className="knowledge-editor-intro">
+                <strong>{mode === 'faq' ? 'One clear question. One useful answer.' : 'The details that make your assistant helpful.'}</strong>
+                <p>
+                    {mode === 'faq'
+                        ? 'Use the words your visitors would use. Add the answer you want your assistant to learn.'
+                        : 'Add accurate facts, policies or product information. Clear headings and short paragraphs work best.'}
+                </p>
+            </div>
             <label>
                 Title
                 <input
@@ -64,11 +72,29 @@ export function KnowledgeTextEditor({
                 <>
                     <label>
                         Question
-                        <textarea className="form-input" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={2000} required rows={3} disabled={saving} />
+                        <textarea
+                            className="form-input"
+                            value={question}
+                            onChange={(event) => setQuestion(event.target.value)}
+                            maxLength={2000}
+                            required
+                            rows={2}
+                            disabled={saving}
+                            placeholder="e.g. How can I return an order?"
+                        />
                     </label>
                     <label>
                         Answer
-                        <textarea className="form-input" value={answer} onChange={(event) => setAnswer(event.target.value)} maxLength={21000} required rows={7} disabled={saving} />
+                        <textarea
+                            className="form-input"
+                            value={answer}
+                            onChange={(event) => setAnswer(event.target.value)}
+                            maxLength={21000}
+                            required
+                            rows={5}
+                            disabled={saving}
+                            placeholder="Include the steps, conditions and useful links…"
+                        />
                     </label>
                 </>
             ) : (
@@ -87,7 +113,14 @@ export function KnowledgeTextEditor({
                     <span className="knowledge-editor-hint">{content.length.toLocaleString()} / 24,000 characters · English and Urdu supported</span>
                 </label>
             )}
-            <p className="knowledge-editor-hint">
+            {mode === 'faq' && (question.trim() || answer.trim()) && (
+                <aside className="knowledge-answer-preview" aria-label="Question and answer preview">
+                    <span className="assistant-kicker">KNOWLEDGE PREVIEW</span>
+                    <strong>{question || 'Your visitor’s question'}</strong>
+                    <p>{answer || 'Your reference answer will appear here.'}</p>
+                </aside>
+            )}
+            <p className="knowledge-editor-hint knowledge-save-note">
                 {initial?.activeRevision ? 'The current knowledge stays available until this update is indexed.' : 'Your text will be indexed automatically after saving.'}
             </p>
             {error && (

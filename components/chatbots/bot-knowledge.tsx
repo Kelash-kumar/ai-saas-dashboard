@@ -70,6 +70,16 @@ export function BotKnowledge({ workspace, bot, initialSources }: { workspace: Wo
     const [adding, setAdding] = useState<'text' | 'faq' | null>(null);
     const [detail, setDetail] = useState<KnowledgeSource | null>(null);
     const [website, setWebsite] = useState<string | null | undefined>(undefined);
+    const [query, setQuery] = useState('');
+    const [filter, setFilter] = useState('all');
+    const category = (source: KnowledgeSource) => (source.state === 'deleting' ? 'processing' : source.job?.status === 'failed' ? 'attention' : source.activeRevision ? 'ready' : 'processing');
+    const filters = [
+        { key: 'all', label: 'All sources', count: sources.length },
+        { key: 'ready', label: 'Ready', count: sources.filter((s) => category(s) === 'ready').length },
+        { key: 'processing', label: 'Processing', count: sources.filter((s) => category(s) === 'processing').length },
+        { key: 'attention', label: 'Needs attention', count: sources.filter((s) => category(s) === 'attention').length },
+    ];
+    const visible = sources.filter((source) => (filter === 'all' || category(source) === filter) && source.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
     const input = useRef<HTMLInputElement>(null);
     const xhr = useRef<XMLHttpRequest | null>(null);
     const mounted = useRef(true);
@@ -291,7 +301,7 @@ export function BotKnowledge({ workspace, bot, initialSources }: { workspace: Wo
                     <progress max={100} value={progress} aria-label="File upload progress" />
                 </div>
             )}
-            <section className="panel bot-section">
+            <section className="panel bot-section knowledge-library">
                 <div className="knowledge-list-heading">
                     <h2>
                         Sources <span className="knowledge-count">{sources.length}/100</span>
@@ -307,6 +317,23 @@ export function BotKnowledge({ workspace, bot, initialSources }: { workspace: Wo
                         Refresh
                     </button>
                 </div>
+                {sources.length > 0 && (
+                    <div className="knowledge-library-toolbar">
+                        <div className="knowledge-library-filters" role="group" aria-label="Source status">
+                            {filters.map((item) => (
+                                <button type="button" key={item.key} aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>
+                                    {item.label}
+                                    <span>{item.count}</span>
+                                </button>
+                            ))}
+                        </div>
+                        <label className="knowledge-library-search">
+                            <Icon name="search" className="size-4" />
+                            <span className="sr-only">Search sources</span>
+                            <input className="form-input" type="search" placeholder="Find a source…" value={query} onChange={(event) => setQuery(event.target.value)} />
+                        </label>
+                    </div>
+                )}
                 {!sources.length ? (
                     <div className="knowledge-empty">
                         <h3>Give your assistant a starting point</h3>
@@ -315,10 +342,10 @@ export function BotKnowledge({ workspace, bot, initialSources }: { workspace: Wo
                     </div>
                 ) : (
                     <ul className="knowledge-list">
-                        {sources.map((source) => (
+                        {visible.map((source) => (
                             <li key={source.id} className="knowledge-source">
                                 <div className="knowledge-file-icon" aria-hidden="true">
-                                    {source.kind === 'pdf' ? 'PDF' : source.kind === 'website' ? 'WEB' : 'TXT'}
+                                    <Icon name={source.kind === 'website' ? 'globe' : 'book'} className="size-5" />
                                 </div>
                                 <div className="knowledge-source-content">
                                     <button
@@ -328,6 +355,10 @@ export function BotKnowledge({ workspace, bot, initialSources }: { workspace: Wo
                                     >
                                         {source.name}
                                     </button>
+                                    <span className="source-kind-label">
+                                        {source.kind === 'pdf' ? 'PDF document' : source.kind === 'website' ? 'Website' : 'Text knowledge'}
+                                        {source.activeRevision ? ` · Version ${source.activeRevision} active` : ' · Not ready for answers yet'}
+                                    </span>
                                     <p>
                                         {source.job?.status === 'completed'
                                             ? source.kind === 'website'
@@ -372,6 +403,21 @@ export function BotKnowledge({ workspace, bot, initialSources }: { workspace: Wo
                             </li>
                         ))}
                     </ul>
+                )}
+                {sources.length > 0 && visible.length === 0 && (
+                    <div className="knowledge-empty">
+                        <h3>No matching sources</h3>
+                        <p>Try another name or status.</p>
+                        <button
+                            className="btn btn-secondary"
+                            onClick={() => {
+                                setQuery('');
+                                setFilter('all');
+                            }}
+                        >
+                            Clear filters
+                        </button>
+                    </div>
                 )}
             </section>
         </BotFrame>

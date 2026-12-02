@@ -24,6 +24,7 @@ export function KnowledgeSourceDetail({
     const [error, setError] = useState('');
     const [tab, setTab] = useState<'preview' | 'edit' | 'replace'>('preview');
     const [busy, setBusy] = useState(false);
+    const [query, setQuery] = useState('');
     useEffect(() => {
         const controller = new AbortController();
         void http
@@ -97,20 +98,31 @@ export function KnowledgeSourceDetail({
                         </div>
                     ) : (
                         <div className="knowledge-preview">
+                            {detail.chunks.length > 0 && (
+                                <label className="passage-search">
+                                    <span className="form-label">Find in indexed passages</span>
+                                    <input type="search" className="form-input" placeholder="Search the available passages…" value={query} onChange={(event) => setQuery(event.target.value)} />
+                                </label>
+                            )}
                             {!!detail.activeRevision && detail.activeRevision !== detail.revision && (
                                 <p className="knowledge-notice">Showing the working version. The latest update has not replaced it yet.</p>
                             )}
                             {detail.chunks.length ? (
                                 <>
                                     <p className="knowledge-editor-hint">Indexed passages are shown below with their original page numbers.</p>
-                                    {detail.chunks.map((chunk) => (
-                                        <article key={chunk.ordinal}>
-                                            <h3>
-                                                Passage {chunk.ordinal + 1} · Page {chunk.page}
-                                            </h3>
-                                            <p>{chunk.content}</p>
-                                        </article>
-                                    ))}
+                                    {detail.chunks
+                                        .filter((chunk) => chunk.content.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+                                        .map((chunk) => (
+                                            <article key={chunk.ordinal}>
+                                                <h3>
+                                                    Passage {chunk.ordinal + 1} · Page {chunk.page}
+                                                </h3>
+                                                <p>{chunk.content}</p>
+                                            </article>
+                                        ))}
+                                    {query.trim() && !detail.chunks.some((chunk) => chunk.content.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) && (
+                                        <p>No matches in the loaded passages. Try a different word.</p>
+                                    )}
                                     {detail.chunkCount > detail.chunks.length && (
                                         <p>
                                             Showing the first {detail.chunks.length} of {detail.chunkCount} passages.

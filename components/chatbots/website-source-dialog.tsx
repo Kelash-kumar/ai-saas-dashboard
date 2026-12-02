@@ -125,10 +125,18 @@ export function WebsiteSourceDialog({ path, sourceId, readOnly, onClose, onChang
     return (
         <KnowledgeDialog title={sourceId ? 'Website knowledge' : 'Add a website'} onClose={onClose}>
             <div className="website-dialog-body">
-                <p className="knowledge-notice">
-                    Discover public HTML pages, choose what your assistant should learn, then index them. Fetching is free during the pilot; AI indexing uses workspace credits. JavaScript is not
-                    executed.
-                </p>
+                <ol className="website-setup-steps" aria-label="Website setup">
+                    <li aria-current={!sourceId ? 'step' : undefined}>
+                        <span>1</span>Add website
+                    </li>
+                    <li aria-current={sourceId && !data?.activeUrls.length ? 'step' : undefined}>
+                        <span>2</span>Choose pages
+                    </li>
+                    <li aria-current={data?.activeUrls.length ? 'step' : undefined}>
+                        <span>3</span>Ready for answers
+                    </li>
+                </ol>
+                <p className="knowledge-notice">Add your help center, product pages or public documentation. You’ll choose which pages to include before indexing.</p>
                 {error && (
                     <p className="knowledge-error" role="alert">
                         {error}
@@ -141,10 +149,12 @@ export function WebsiteSourceDialog({ path, sourceId, readOnly, onClose, onChang
                                 Website URL
                             </label>
                             <input id="website-url" className="form-input" required maxLength={2048} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/help" />
+                            <p className="bot-field-hint">Use a public website. Pages that require login or JavaScript cannot be imported.</p>
                             <label className="form-label" htmlFor="website-cap">
                                 Maximum pages to index
                             </label>
                             <input id="website-cap" className="form-input" type="number" min={1} max={20} required value={cap} onChange={(e) => setCap(Number(e.target.value))} />
+                            <p className="bot-field-hint">Start small: up to 20 pages per source. AI indexing uses workspace credits.</p>
                             <details>
                                 <summary>Page path rules</summary>
                                 <label className="form-label" htmlFor="website-includes">

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { Icon } from '@/components/ui/icon';
 export function KnowledgeDialog({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
     const ref = useRef<HTMLDialogElement>(null);
     useEffect(() => {
@@ -18,9 +19,17 @@ export function KnowledgeDialog({ title, children, onClose }: { title: string; c
             }}
         >
             <header>
-                <h2 id="knowledge-dialog-title">{title}</h2>
-                <button className="btn btn-secondary" aria-label="Close source panel" onClick={onClose}>
-                    ×
+                <div className="knowledge-dialog-heading">
+                    <span className="knowledge-dialog-mark">
+                        <Icon name="book" className="size-5" />
+                    </span>
+                    <div>
+                        <span className="assistant-kicker">YOUR KNOWLEDGE</span>
+                        <h2 id="knowledge-dialog-title">{title}</h2>
+                    </div>
+                </div>
+                <button type="button" className="icon-button" aria-label="Close source panel" onClick={onClose}>
+                    <Icon name="close" className="size-5" />
                 </button>
             </header>
             {children}

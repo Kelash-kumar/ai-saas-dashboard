@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { ApiError } from '@/lib/api/client';
+import { Icon } from '@/components/ui/icon';
 import type { BotSettings } from '@/lib/chatbots/types';
 export function StudioWidgetFields({
     settings,
@@ -57,16 +58,40 @@ export function StudioWidgetFields({
             <div className="studio-editor-tabs" role="group" aria-label="Widget settings">
                 {(
                     [
-                        { key: 'brand', label: 'Brand identity' },
-                        { key: 'copy', label: 'Wording' },
-                        { key: 'layout', label: 'Layout' },
-                        { key: 'questions', label: 'Suggested questions' },
+                        { key: 'brand', label: 'Brand identity', description: 'Name & logo', icon: 'bot' },
+                        { key: 'copy', label: 'Wording', description: 'Labels & messages', icon: 'chat' },
+                        { key: 'layout', label: 'Layout', description: 'Position & shape', icon: 'grid' },
+                        { key: 'questions', label: 'Suggested questions', description: 'Conversation starters', icon: 'sparkles' },
                     ] as const
                 ).map((item) => (
-                    <button key={item.key} type="button" aria-pressed={tab === item.key} onClick={() => setTab(item.key)}>
-                        {item.label}
+                    <button key={item.key} type="button" aria-label={item.label} aria-pressed={tab === item.key} onClick={() => setTab(item.key)}>
+                        <Icon name={item.icon} className="size-5" />
+                        <span>
+                            <strong>{item.label}</strong>
+                            <small>{item.description}</small>
+                        </span>
                     </button>
                 ))}
+            </div>
+            <div className="studio-section-caption">
+                <strong>
+                    {tab === 'brand'
+                        ? 'A familiar face for your brand'
+                        : tab === 'copy'
+                          ? 'Make every message sound like you'
+                          : tab === 'layout'
+                            ? 'A comfortable fit for your website'
+                            : 'Help visitors start the conversation'}
+                </strong>
+                <p>
+                    {tab === 'brand'
+                        ? 'Your display name and logo appear in the chat header.'
+                        : tab === 'copy'
+                          ? 'Edit the words visitors see before, during and after a conversation.'
+                          : tab === 'layout'
+                            ? 'Adjust the chat bubble and check the result in the live preview.'
+                            : 'Add the questions visitors ask most. These appear as quick prompts in your chat.'}
+                </p>
             </div>
             {tab === 'brand' && (
                 <div>
@@ -194,7 +219,14 @@ export function StudioWidgetFields({
             )}
             {tab === 'questions' && (
                 <div>
-                    <p className="bot-field-hint">Add up to six visitor questions. These buttons submit a question; reference answers belong in Knowledge.</p>
+                    <p className="bot-field-hint">{widget.suggestedQuestions.length} of 6 questions · Reference answers belong in Knowledge.</p>
+                    {!widget.suggestedQuestions.length && (
+                        <div className="studio-questions-empty">
+                            <Icon name="chat" className="size-6" />
+                            <strong>A little nudge goes a long way.</strong>
+                            <p>Add a question such as “What services do you offer?” to help visitors get started.</p>
+                        </div>
+                    )}
                     <div className="studio-suggestions-editor">
                         {widget.suggestedQuestions.map((question, index) => (
                             <div className="studio-suggestion-row" key={index}>
@@ -245,7 +277,7 @@ export function StudioWidgetFields({
                                             field('suggestedQuestions', next);
                                         }}
                                     >
-                                        ↑
+                                        Earlier
                                     </button>
                                     <button
                                         type="button"
@@ -258,7 +290,7 @@ export function StudioWidgetFields({
                                             field('suggestedQuestions', next);
                                         }}
                                     >
-                                        ↓
+                                        Later
                                     </button>
                                     <button
                                         type="button"

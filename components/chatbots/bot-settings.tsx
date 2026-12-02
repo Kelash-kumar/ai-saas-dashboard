@@ -7,6 +7,7 @@ import { useNotifications } from '@/components/providers/notification-provider';
 import { BotFrame } from './bot-frame';
 import { BotPreview } from './bot-preview';
 import { StudioWidgetFields } from './studio-widget-fields';
+import { Icon } from '@/components/ui/icon';
 import type { Workspace } from '@/lib/workspaces/types';
 import type { BotSettings, Chatbot, ChatModel } from '@/lib/chatbots/types';
 
@@ -222,6 +223,20 @@ export function BotSettingsEditor({ workspace, bot, models }: { workspace: Works
                                     <section className="panel bot-section">
                                         <h2>Instructions</h2>
                                         <p>Describe its role, tone and the boundaries it should follow.</p>
+                                        <div className="instruction-guide">
+                                            <span>
+                                                <Icon name="bot" className="size-4" />
+                                                Define its role
+                                            </span>
+                                            <span>
+                                                <Icon name="chat" className="size-4" />
+                                                Set the tone
+                                            </span>
+                                            <span>
+                                                <Icon name="book" className="size-4" />
+                                                Explain its limits
+                                            </span>
+                                        </div>
                                         <label className="sr-only" htmlFor="bot-instructions">
                                             Chatbot instructions
                                         </label>
@@ -292,6 +307,26 @@ export function BotSettingsEditor({ workspace, bot, models }: { workspace: Works
                                                         onChange={(event) => field('appearance', { ...settings.appearance, accent: event.target.value })}
                                                     />
                                                     <span>{settings.appearance.accent.toUpperCase()}</span>
+                                                </div>
+                                                <div className="studio-color-presets" role="group" aria-label="Accent color presets">
+                                                    {[
+                                                        { name: 'Teal', color: '#0f766e' },
+                                                        { name: 'Blue', color: '#2563eb' },
+                                                        { name: 'Violet', color: '#7c3aed' },
+                                                        { name: 'Rose', color: '#be185d' },
+                                                        { name: 'Slate', color: '#475569' },
+                                                    ].map((preset) => (
+                                                        <button
+                                                            key={preset.color}
+                                                            type="button"
+                                                            aria-label={preset.name + ' accent'}
+                                                            aria-pressed={settings.appearance.accent.toLowerCase() === preset.color}
+                                                            style={{ backgroundColor: preset.color }}
+                                                            onClick={() => field('appearance', { ...settings.appearance, accent: preset.color })}
+                                                        >
+                                                            {settings.appearance.accent.toLowerCase() === preset.color && <Icon name="check" className="size-4" />}
+                                                        </button>
+                                                    ))}
                                                 </div>
                                             </div>
                                         </div>
